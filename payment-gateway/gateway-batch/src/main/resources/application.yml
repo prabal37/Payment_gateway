@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: payment-gateway-batch
+  server:
+    port: 8081
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:paymentgateway}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQL94Dialect
+    hibernate:
+      ddl-auto: validate
+
+  # Kafka Consumer Configuration
+  kafka:
+    bootstrap-servers: ${KAFKA_BROKERS:localhost:9092}
+    consumer:
+      group-id: batch-processor-group
+      auto-offset-reset: earliest
+      max-poll-records: 500
+      max-poll-interval-ms: 300000
+      session-timeout-ms: 30000
+      heartbeat-interval-ms: 10000
+      fetch-min-bytes: 1
+      fetch-max-wait-ms: 500
+      properties:
+        spring:
+          json:
+            trusted:
+              packages: com.paymentgateway.*
+    producer:
+      acks: all
+      retries: 3
+      compression-type: snappy
+
+logging:
+  level:
+    root: INFO
+    com.paymentgateway: DEBUG
+  file:
+    name: logs/payment-gateway-batch.log
+    max-size: 10MB
+    max-history: 30
+
+server:
+  port: ${SERVER_PORT:8081}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
+  metrics:
+    export:
+      prometheus:
+        enabled: true
