@@ -1,3 +1,7 @@
+/*
+Gate way API - Payment Processing System
+Authors: Prabal Ghosh
+*/
 package com.paymentgateway.api.controller;
 
 import com.paymentgateway.shared.dto.PaymentRequest;
